@@ -86,3 +86,86 @@ class TaskManager:
                 self.save_tasks()
                 return True
         return False
+    
+    def validate_date(date_str):
+        try:
+            datetime.strptime(date_str, "%Y-%m-%d")
+            return True
+        except ValueError:
+            return False
+
+
+    def print_task_list(tasks, header):
+        print(f"\n--- {header} ({len(tasks)}) ---")
+        if not tasks:
+            print("  (ไม่มีรายการ)")
+            return
+        for task in tasks:
+            print(f"  [ID: {task.task_id}] {task.title} | ครบกำหนด: {task.due_date}")
+            if task.description:
+                print(f"      รายละเอียด: {task.description}")
+
+
+    def main():
+        manager = TaskManager()
+
+        while True:
+            print("\n=== Python Task Manager ===")
+            print("1. เพิ่มงานใหม่")
+            print("2. ดูงานทั้งหมด")
+            print("3. ทำเครื่องหมายว่างานเสร็จสิ้น")
+            print("4. ลบงาน")
+            print("5. ออกจากโปรแกรม")
+
+            choice = input("เลือกเมนู (1-5): ").strip()
+
+            if choice == "1":
+                title = input("ชื่องาน: ").strip()
+                if not title:
+                    print("ข้อผิดพลาด: ชื่องานห้ามว่าง")
+                    continue
+
+                description = input("คำอธิบาย (ไม่บังคับ): ").strip()
+                due_date = input("วันที่ครบกำหนด (YYYY-MM-DD): ").strip()
+                if not validate_date(due_date):
+                    print("ข้อผิดพลาด: รูปแบบวันที่ไม่ถูกต้อง กรุณาใช้ YYYY-MM-DD เช่น 2026-12-31")
+                    continue
+
+                task = manager.add_task(title, description, due_date)
+                print(f"เพิ่มงานสำเร็จ! (ID: {task.task_id})")
+
+            elif choice == "2":
+                pending, completed = manager.get_grouped_tasks()
+                print_task_list(pending, "รอดำเนินการ")
+                print_task_list(completed, "เสร็จสิ้น")
+
+            elif choice == "3":
+                task_id = input("กรอก ID งานที่เสร็จสิ้น: ").strip()
+                if not task_id:
+                    print("ข้อผิดพลาด: กรุณากรอก ID")
+                    continue
+                if manager.mark_task_completed(task_id):
+                    print(f"อัปเดตสถานะงาน ID '{task_id}' เป็นเสร็จสิ้นแล้ว")
+                else:
+                    print(f"ไม่พบงานที่มี ID '{task_id}'")
+
+            elif choice == "4":
+                task_id = input("กรอก ID งานที่ต้องการลบ: ").strip()
+                if not task_id:
+                    print("ข้อผิดพลาด: กรุณากรอก ID")
+                    continue
+                if manager.delete_task(task_id):
+                    print(f"ลบงาน ID '{task_id}' เรียบร้อยแล้ว")
+                else:
+                    print(f"ไม่พบงานที่มี ID '{task_id}'")
+
+            elif choice == "5":
+                print("ขอบคุณที่ใช้งาน Python Task Manager")
+                break
+
+            else:
+                print("ข้อผิดพลาด: กรุณาเลือกเมนูหมายเลข 1 ถึง 5 เท่านั้น")
+
+
+    if __name__ == "__main__":
+        main()
