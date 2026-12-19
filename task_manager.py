@@ -87,6 +87,16 @@ class TaskManager:
                 return True
         return False
     
+    def search_tasks(self, query):
+        keyword = query.strip().lower()
+        return [
+            task
+            for task in self.tasks
+            if keyword in task.title.lower()
+            or keyword in task.description.lower()
+            or keyword in task.due_date.lower()
+        ]
+    
     def validate_date(date_str):
         try:
             datetime.strptime(date_str, "%Y-%m-%d")
@@ -116,8 +126,9 @@ class TaskManager:
             print("3. ทำเครื่องหมายว่างานเสร็จสิ้น")
             print("4. ลบงาน")
             print("5. ออกจากโปรแกรม")
+            print("6. จบการใช้งาน")
 
-            choice = input("เลือกเมนู (1-5): ").strip()
+            choice = input("เลือกเมนู (1-6): ").strip()
 
             if choice == "1":
                 title = input("ชื่องาน: ").strip()
@@ -160,11 +171,19 @@ class TaskManager:
                     print(f"ไม่พบงานที่มี ID '{task_id}'")
 
             elif choice == "5":
+                query = input("กรอกคำสำคัญหรือวันที่ครบกำหนด (YYYY-MM-DD): ").strip()
+                if not query:
+                    print("ข้อผิดพลาด: กรุณากรอกคำค้นหา")
+                    continue
+                results = manager.search_tasks(query)
+                print_task_list(results, f"ผลการค้นหาสำหรับ '{query}'")
+                
+            elif choice == "6":
                 print("ขอบคุณที่ใช้งาน Python Task Manager")
                 break
 
             else:
-                print("ข้อผิดพลาด: กรุณาเลือกเมนูหมายเลข 1 ถึง 5 เท่านั้น")
+                print("ข้อผิดพลาด: กรุณาเลือกเมนูหมายเลข 1 ถึง 6 เท่านั้น")
 
 
     if __name__ == "__main__":
